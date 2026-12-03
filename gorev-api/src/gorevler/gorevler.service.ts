@@ -1,3 +1,4 @@
+import { GorevOlusturDTO, GorevGuncelleDTO } from './gorev.dto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -16,5 +17,31 @@ export class GorevlerService {
         throw new NotFoundException('Görev bulunamadı');
     }
     return gorev;
+  }
+
+  async olustur(veri: GorevOlusturDTO) {
+    return await this.prisma.task.create({
+      data: {
+        title: veri.title, 
+        status: veri.status,
+      },
+    });
+  }
+
+  async guncelle(id: number, veri: GorevGuncelleDTO) {
+    await this.birGetir(id);
+    return await this.prisma.task.update({
+      where: { id },
+      data: {
+        title: veri.title, status: veri.status,
+      }
+    });
+  }
+
+  async sil(id: number) {
+    await this.birGetir(id);
+    return await this.prisma.task.delete({
+      where: { id }
+    })
   }
 }
