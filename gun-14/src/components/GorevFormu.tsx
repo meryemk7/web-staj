@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction, type SubmitEvent } from "react";
 import type { Gorev } from "../types";
+import { gorevEkle } from '../api';
 
 interface Props {
   setGorevler: Dispatch<SetStateAction<Gorev[]>>;
@@ -7,17 +8,19 @@ interface Props {
 
 export default function GorevFormu({ setGorevler }: Props) {
   const [baslik, setBaslik] = useState("");
-  const [oncelik, setOncelik] = useState("");
+  const [hata, setHata] = useState("");
 
-  function gonder(olay: SubmitEvent<HTMLFormElement>) {
+  async function gonder(olay: SubmitEvent<HTMLFormElement>) {
     olay.preventDefault();
-    if (baslik.trim().length < 3 || oncelik === "") return;
-    setGorevler((onceki) => [
-      ...onceki,
-      { id: Date.now(), baslik: baslik.trim(), oncelik, tamamlandi: false },
-    ]);
-    setBaslik("");
-    setOncelik("");
+    if (baslik.trim().length < 3) return;
+    try {
+      const yeni = await gorevEkle(baslik.trim());
+      setGorevler((onceki) => [...onceki, yeni]);
+      setBaslik("");
+      setHata("");
+    } catch (e) {
+      setHata(e instanceof Error ? e.message: "Görev eklenmedi.");
+    }
   }
 
   return (
@@ -32,16 +35,8 @@ export default function GorevFormu({ setGorevler }: Props) {
           maxLength={80}
         />
       </label>
-      <label>
-        Öncelik:
-        <select value={oncelik} onChange={(e) => setOncelik(e.target.value)} required>
-          <option value="">Öncelik Seçiniz</option>
-          <option value="Düşük">Düşük</option>
-          <option value="Orta">Orta</option>
-          <option value="Yüksek">Yüksek</option>
-        </select>
-      </label>
       <button type="submit">Görevi Kaydet</button>
+      {hata && <p>{hata}</p>}
     </form>
   );
 }

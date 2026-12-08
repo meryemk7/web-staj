@@ -20,8 +20,9 @@ Her görevin kendi detay sayfası vardır.
 Var olmayan bir görev numarası yazılırsa detay sayfasında "Görev bulunamadı" mesajı çıkar.
 
 ## API
-Liste sayfasındaki "Örnek görevleri yükle" butonu, jsonplaceholder API'sinden 5 görev çeker.
-Bağlantı hatasında hata mesajı ve "Yeniden dene" butonu görünür.
+Görevler kendi API'mizden (`gorev-api`, `http://localhost:3000/gorevler`) gelir ve veritabanında saklanır.
+Sayfa açılınca liste API'dan çekilir. Görev ekleme, tamamlama (`PATCH`) ve silme (`DELETE`) işlemleri de API üzerinden yapılır.
+Sunucu ulaşılamazsa ya da hata dönerse mesaj ekranda gösterilir.
 
 ## Dosya yapısı
 - `src/pages/ListeSayfasi.tsx`: görev listesi sayfası
@@ -32,6 +33,13 @@ Bağlantı hatasında hata mesajı ve "Yeniden dene" butonu görünür.
 - `src/components/GorevListesi.tsx`: görevleri listeler
 - `src/components/GorevKarti.tsx`: tek bir görevi gösterir, tamamlama ve silme işlemleri burada
 - `src/App.tsx`: görev verisini tutar ve sayfa yönlendirmesini yapar
-- `src/api.ts`: API'den görevleri çeken fonksiyon
+- `src/api.ts`: API ile konuşan fonksiyonlar (listele, ekle, güncelle, sil)
 
 ## Çalıştırma
+Önce API çalışıyor olmalı: `gorev-api` klasöründe `npm run start:dev`.
+Sonra bu klasörde:
+```
+npm install
+npm run dev
+```
+Tarayıcıda `http://localhost:5173` adresini aç.
