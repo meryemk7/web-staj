@@ -1,5 +1,5 @@
 import { GorevOlusturDTO, GorevGuncelleDTO } from './gorev.dto';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -29,6 +29,9 @@ export class GorevlerService {
   }
 
   async guncelle(id: number, veri: GorevGuncelleDTO) {
+    if (veri.title===undefined && veri.status===undefined) {
+      throw new BadRequestException("Güncellenecek en az bir alan gönderilmeli.")
+    }
     await this.birGetir(id);
     return await this.prisma.task.update({
       where: { id },
