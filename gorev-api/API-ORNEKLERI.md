@@ -8,7 +8,6 @@ Sunucu adresi: `http://localhost:3000`
 |---|---|
 | `id` | Görevin numarası |
 | `title` | Görevin başlığı |
-| `status` | Durum: `TODO`, `IN_PROGRESS` ya da `DONE` |
 | `createdAt` | Oluşturulma tarihi |
 | `status` | Durum: `TODO`, `IN_PROGRESS` ya da `DONE`. Eklerken yazılmazsa `TODO` olur |
 
@@ -171,5 +170,113 @@ DELETE /gorevler/999
   "message": "Görev bulunamadı",
   "error": "Not Found",
   "statusCode": 404
+}
+```
+
+## 9. Başlıksız görev ekle
+
+**İstek**
+```
+POST /gorevler
+Content-Type: application/json
+```
+
+**Gövde**
+```json
+{}
+```
+
+**Yanıt: 400 Bad Request**
+
+`message` bir liste olarak gelir, çünkü `title` birden fazla kuralı çiğner.
+```json
+{
+  "message": [
+    "title must be shorter than or equal to 100 characters",
+    "title should not be empty",
+    "title must be a string"
+  ],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+## 10. Geçersiz durum
+
+**İstek**
+```
+POST /gorevler
+Content-Type: application/json
+```
+
+**Gövde**
+```json
+{
+  "title": "Deneme",
+  "status": "BITTI"
+}
+```
+
+**Yanıt: 400 Bad Request**
+```json
+{
+  "message": [
+    "status must be one of the following values: TODO, IN_PROGRESS, DONE"
+  ],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+## 11. Fazladan alan gönderme
+
+**İstek**
+```
+POST /gorevler
+Content-Type: application/json
+```
+
+**Gövde**
+```json
+{
+  "title": "Deneme",
+  "id": 99
+}
+```
+
+Sadece `title` ve `status` kabul edilir. `id` gibi tanımsız alanlar reddedilir.
+
+**Yanıt: 400 Bad Request**
+```json
+{
+  "message": [
+    "property id should not exist"
+  ],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+## 12. Boş güncelleme
+
+**İstek**
+```
+PATCH /gorevler/5
+Content-Type: application/json
+```
+
+**Gövde**
+```json
+{}
+```
+
+En az bir alan (`title` ya da `status`) gönderilmelidir.
+
+**Yanıt: 400 Bad Request**
+```json
+{
+  "message": "Güncellenecek en az bir alan gönderilmeli.",
+  "error": "Bad Request",
+  "statusCode": 400
 }
 ```
