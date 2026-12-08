@@ -21,9 +21,8 @@ export default function DetaySayfasi({ gorevler }: Props) {
   return (
   <section>
     <Link to="/">← Listeye dön</Link>
-    <h2>{gorev.baslik}</h2>
-    <p>Öncelik: {gorev.oncelik}</p>
-    <p>Durum: {gorev.tamamlandi ? "Tamamlandı" : "Bekliyor"}</p>
+    <h2>{gorev.title}</h2>
+    <p>Durum: {gorev.status === "DONE" ? "Tamamlandı" : "Bekliyor"}</p>
   </section>
-);
+  );
 }

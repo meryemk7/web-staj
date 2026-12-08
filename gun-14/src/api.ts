@@ -1,20 +1,60 @@
-import type { ApiGorev, Gorev } from "./types";
+import type { Gorev, GorevDurumu } from "./types";
 
-const API_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
+const API_URL = "http://localhost:3000/gorevler";
 
-export async function apidenGorevleriGetir(): Promise<Gorev[]> {
+async function hataMesajiOku(cevap: Response): Promise<string> {
+  try {
+    const govde = await cevap.json();
+    return Array.isArray(govde.message) ? govde.message.join(", ") : govde.message;
+  } catch {
+    return "Durum kodu: " + cevap.status;
+  }
+}
+
+export async function gorevleriGetir(): Promise<Gorev[]> {
   const cevap = await fetch(API_URL);
 
   if (!cevap.ok) {
-    throw new Error("Durum kodu: " + cevap.status);
+    throw new Error(await hataMesajiOku(cevap));
   }
 
-  const veri: ApiGorev[] = await cevap.json();
+  return await cevap.json();
+}
 
-  return veri.map((g) => ({
-    id: g.id,
-    baslik: g.title,
-    oncelik: "Orta",
-    tamamlandi: g.completed,
-  }));
+export async function gorevEkle(title: string): Promise<Gorev> {
+  const cevap = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title }),
+  });
+
+  if (!cevap.ok) {
+    throw new Error(await hataMesajiOku(cevap));
+  }
+
+  return await cevap.json();
+}
+export async function gorevGuncelle(
+  id: number,
+  veri: { title?: string; status?: GorevDurumu }
+): Promise<Gorev> {
+  const cevap = await fetch(`${API_URL}/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(veri),
+  });
+
+  if (!cevap.ok) {
+    throw new Error(await hataMesajiOku(cevap));
+  }
+
+  return await cevap.json();
+}
+
+export async function gorevSil(id: number): Promise<void> {
+  const cevap = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+
+  if (!cevap.ok) {
+    throw new Error(await hataMesajiOku(cevap));
+  }
 }
