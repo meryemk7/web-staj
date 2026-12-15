@@ -1,6 +1,7 @@
-import { Controller, Get, Param, ParseIntPipe, Post, Body, Patch, Delete } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Post, Body, Patch, Delete, UseGuards } from '@nestjs/common';
 import { GorevlerService } from './gorevler.service';
 import { GorevOlusturDTO, GorevGuncelleDTO } from './gorev.dto';
+import { ApiKeyGuard } from '../auth/api-key.guard';
 
 @Controller('gorevler')
 export class GorevlerController {
@@ -16,11 +17,13 @@ export class GorevlerController {
     }
 
     @Post()
+    @UseGuards(ApiKeyGuard)
     async olustur(@Body() veri: GorevOlusturDTO) {
         return await this.gorevlerService.olustur(veri);
     }
 
     @Patch(':id')
+    @UseGuards(ApiKeyGuard)
     async guncelle(
     @Param('id', ParseIntPipe) id: number,
     @Body() veri: GorevGuncelleDTO,
@@ -29,6 +32,7 @@ export class GorevlerController {
     }
 
     @Delete(':id')
+    @UseGuards(ApiKeyGuard)
     async sil(@Param('id', ParseIntPipe) id: number) {
         return await this.gorevlerService.sil(id);
     }
