@@ -14,4 +14,15 @@ describe('GorevOlusturDTO', () => {
         const hatalar = await validate(plainToInstance(GorevOlusturDTO, {title: 'Rapor yaz'}));
         expect(hatalar).toHaveLength(0);
     });
+    it('sadece boşluktan oluşan başlığı reddeder', async () => {
+        const dto = plainToInstance(GorevOlusturDTO, { title: ' ' });
+        const hatalar = await validate(dto);
+        expect(hatalar.length).toBeGreaterThan(0);
+    });
+    it('başlığın başındaki ve sonundaki boşlukları temizler', async () => {
+        const dto = plainToInstance(GorevOlusturDTO, { title: ' Rapor ' });
+        const hatalar = await validate(dto);
+        expect(dto.title).toBe('Rapor');
+        expect(hatalar).toHaveLength(0);
+    });
 });

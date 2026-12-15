@@ -2,6 +2,12 @@
 
 Sunucu adresi: `http://localhost:3000`
 
+## Kimlik doğrulama ve istek sınırı
+
+Veriyi **değiştiren** istekler (`POST`, `PATCH`, `DELETE`) `x-api-key` başlığıyla API anahtarı ister. Anahtar, `gorev-api/.env` dosyasındaki `API_KEY` değeridir. Okuma istekleri (`GET`) anahtarsız çalışır.
+
+Her istemci dakikada en fazla 60 istek atabilir, aşılırsa `429 Too Many Requests` döner.
+
 ## Alanlar
 
 | Alan | Anlamı |
@@ -90,6 +96,7 @@ GET /gorevler/abc
 ```
 POST /gorevler
 Content-Type: application/json
+x-api-key: ANAHTAR
 ```
 
 **Gövde**
@@ -117,6 +124,7 @@ Content-Type: application/json
 ```
 PATCH /gorevler/5
 Content-Type: application/json
+x-api-key: ANAHTAR
 ```
 
 **Gövde**
@@ -143,6 +151,7 @@ Sadece değişecek alanlar gönderilir. Gönderilmeyen alanlar olduğu gibi kal�
 **İstek**
 ```
 DELETE /gorevler/5
+x-api-key: ANAHTAR
 ```
 
 **Yanıt: 200 OK**
@@ -162,6 +171,7 @@ Silinen görev geri döner.
 **İstek**
 ```
 DELETE /gorevler/999
+x-api-key: ANAHTAR
 ```
 
 **Yanıt: 404 Not Found**
@@ -179,6 +189,7 @@ DELETE /gorevler/999
 ```
 POST /gorevler
 Content-Type: application/json
+x-api-key: ANAHTAR
 ```
 
 **Gövde**
@@ -207,6 +218,7 @@ Content-Type: application/json
 ```
 POST /gorevler
 Content-Type: application/json
+x-api-key: ANAHTAR
 ```
 
 **Gövde**
@@ -234,6 +246,7 @@ Content-Type: application/json
 ```
 POST /gorevler
 Content-Type: application/json
+x-api-key: ANAHTAR
 ```
 
 **Gövde**
@@ -263,6 +276,7 @@ Sadece `title` ve `status` kabul edilir. `id` gibi tanımsız alanlar reddedilir
 ```
 PATCH /gorevler/5
 Content-Type: application/json
+x-api-key: ANAHTAR
 ```
 
 **Gövde**
@@ -280,3 +294,30 @@ En az bir alan (`title` ya da `status`) gönderilmelidir.
   "statusCode": 400
 }
 ```
+## 13. Anahtar olmadan yazma
+
+**İstek**
+```
+POST /gorevler
+Content-Type: application/json
+```
+
+**Gövde**
+```json
+{
+  "title": "Rapor yaz"
+}
+```
+
+**Yanıt: 401 Unauthorized**
+```json
+{
+  "message": "Geçersiz ya da eksik API anahtarı",
+  "error": "Unauthorized",
+  "statusCode": 401
+}
+```
+
+## 14. Çok fazla istek
+
+Bir dakikada 60 istekten fazlası atılırsa API `429 Too Many Requests` döner. Bir dakika sonra sayaç sıfırlanır. Başarılı cevaplarda kalan hak `X-RateLimit-Remaining` başlığında görünür.
