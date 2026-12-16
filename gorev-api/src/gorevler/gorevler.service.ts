@@ -2,6 +2,8 @@ import { GorevOlusturDTO, GorevGuncelleDTO } from './gorev.dto';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
+const EN_BUYUK_ID = 2147483647;
+
 @Injectable()
 export class GorevlerService {
   constructor(private readonly prisma: PrismaService) {}
@@ -11,6 +13,9 @@ export class GorevlerService {
   }
 
   async birGetir(id: number) {
+    if(id< 1 || id> EN_BUYUK_ID) {
+      throw new NotFoundException('Görev bulunamadı');
+    }
     const gorev = await this.prisma.task.findUnique({ where :{ id } });
 
     if (!gorev) {
