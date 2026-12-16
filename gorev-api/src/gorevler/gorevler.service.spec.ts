@@ -48,4 +48,14 @@ describe('GorevlerService', () => {
         });
     expect(sonuc.status).toBe('DONE');
     });
+    it('sınırı aşan numara için NotFoundException fırlatır', async () => {
+        sahtePrisma.task.findUnique.mockRejectedValue(new Error('integer out of range'));
+        await expect(servis.birGetir(99999999999)).rejects.toThrow(NotFoundException);
+        expect(sahtePrisma.task.findUnique).not.toHaveBeenCalled();
+    });
+    it('sınırdaki numara veritabanına sorulur', async () => {
+        sahtePrisma.task.findUnique.mockResolvedValue(null);
+        await expect(servis.birGetir(2147483647)).rejects.toThrow(NotFoundException);
+        expect(sahtePrisma.task.findUnique).toHaveBeenCalledWith({ where: { id: 2147483647 } });
+    });
 });

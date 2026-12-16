@@ -62,4 +62,30 @@ Veritabanındaki `id` sütunu `Int` türünde ve en fazla 2.147.483.647 değerin
 
 ## Düzeltme ve etkisi
 
-Görev 5'te doldurulacak.
+`GorevlerService.birGetir` metodunun başına bir numara kontrolü eklendi. Numara 1'den küçükse ya da veritabanının `Int` sınırından (2147483647) büyükse, veritabanına sormadan `404 Görev bulunamadı` dönüyor. `guncelle` ve `sil` de önce `birGetir`'i çağırdığı için `GET`, `PATCH` ve `DELETE` üçü birden düzeldi.
+
+```ts
+const EN_BUYUK_ID = 2147483647;
+
+if (id < 1 || id > EN_BUYUK_ID) {
+  throw new NotFoundException('Görev bulunamadı');
+}
+```
+
+### Önce / Sonra
+
+| Kontrol | Önce | Sonra |
+|---|---|---|
+| `GET /gorevler/99999999999` | 500 | 404 |
+| `GET /gorevler/-99999999999` | 500 | 404 |
+| `GET /gorevler/2147483648` | 500 | 404 |
+| `PATCH` ve `DELETE` aynı numarayla | 500 | 404 |
+| `GET /gorevler/2147483647` (sınırdaki numara) | veritabanına sorulur | hâlâ veritabanına sorulur |
+| Sunucu kaydında `P2020` | var | yok |
+| Otomatik test sayısı | 12 | 14 |
+
+Düzeltmeyi korumak için iki test eklendi: sınırı aşan numara `NotFoundException` fırlatır ve veritabanına hiç sorulmaz. Sınırdaki numara (2147483647) veritabanına sorulur.
+
+### Etki
+
+Kullanıcı artık "Internal server error" yerine anlamlı bir `404 Görev bulunamadı` mesajı görüyor. Sunucu kaydı kullanıcı kaynaklı hatalarla dolmuyor, gerçek sunucu hataları daha kolay fark edilir.

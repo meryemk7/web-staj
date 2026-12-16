@@ -25,7 +25,7 @@ Bu belge, Görev API'sinin (`gorev-api`) üç güvenlik alanındaki durumunu inc
 | No | Ne kontrol edildi | Bulgu | Risk | Düzeltme | Durum |
 |---|---|---|---|---|---|
 | K1 | Boşluktan oluşan başlık | API `201` ile kabul etti, başlığı sadece boşluk olan görev oluştu. Arayüz bunu engelliyor ama API engellemiyor | Düşük | `@Transform` ile başlık `trim` ediliyor, `ValidationPipe`'a `transform: true` eklendi, DTO testleri yazıldı | DONE |
-| K2 | Çok büyük numara (`/gorevler/99999999999`) | `500 Internal Server Error` döndü, kullanıcı hatası sunucu hatası gibi görünüyor (bkz. HATA-RAPORU.md) | Orta | Numara aralığını doğrula, sınırı aşan numaraya `404` ya da `400` dön | TODO |
+| K2 | Çok büyük numara (`/gorevler/99999999999`) | `500 Internal Server Error` döndü, kullanıcı hatası sunucu hatası gibi görünüyor (bkz. HATA-RAPORU.md) | Orta | `birGetir` başında numara aralığı kontrolü eklendi, 1'den küçük ya da 2147483647'den büyük numaraya `404` dönüyor, iki test yazıldı | DONE |
 | K3 | Eksi numara (`/gorevler/-1`) | `404 Görev bulunamadı` döndü, sunucu hatası yok | - | - | Sorun yok |
 | K4 | Başlığa JavaScript yaz (XSS) | API `201` ile kabul edip metni olduğu gibi kaydetti. Arayüzde yazı olarak görünüyor, `alert` çalışmadı (React metni kaçışlıyor) | Düşük | Arayüz güvenli. İleride başka bir istemci aynı veriyi gösterirse risk olabilir | Sorun yok |
 | K5 | Başlığa veritabanı komutu yaz (SQL injection) | API `201` ile kabul etti, metin düz yazı olarak kaydedildi. `Task` tablosu yerinde, liste çalışıyor | - | - | Sorun yok |
@@ -61,7 +61,7 @@ Bu belge, Görev API'sinin (`gorev-api`) üç güvenlik alanındaki durumunu inc
 | G4: `.env.example` yok | Değeri olmayan şablon dosyası ekle |
 | G5: sabit yazılmış adresler | CORS adresini ortam değişkeninden oku |
 | E5: `X-Powered-By` başlığı | Başlığı kapat |
-| K2: çok büyük numara | Görev 5'te düzeltilecek (bkz. HATA-RAPORU.md) |
+| K2: çok büyük numara | Düzeltildi, (bkz. HATA-RAPORU.md) |
 
 ### Mentora sorularım
 
@@ -82,12 +82,12 @@ Bu belge, Görev API'sinin (`gorev-api`) üç güvenlik alanındaki durumunu inc
 | Durum | Sayı | Kontroller |
 |---|---|---|
 | Sorun yok | 8 | G1, G2, G3, K3, K4, K5, K6, E4 |
-| DONE | 7 | G4, G5, K1, E2, E3, E5, E6 |
+| DONE | 8 | G4, G5, K1, K2, E2, E3, E5, E6 |
 | Kabul edildi | 1 | E1 |
-| TODO | 1 | K2 (Görev 5'te düzeltilecek) |
+| TODO | 0 | - |
 
 ## Bilinen sınırlar
 
 - **API anahtarı arayüz koduna gömülü.** Sayfayı açan biri `F12` ile anahtarı okuyabilir. Anahtar, arayüz kullanmadan doğrudan API'ya istek atan botlara ve araçlara karşı korur. Tam koruma için kullanıcı girişi gerekir.
 - **Okuma işlemleri herkese açık** (E1), mentorla bilerek bırakıldı.
-- **K2** (çok büyük numara `500` döndürüyor) Görev 5'te düzeltilecek, bkz. `HATA-RAPORU.md`.
+- **K2** (çok büyük numara `500` döndürüyordu) düzeltildi, bkz. `HATA-RAPORU.md`.
