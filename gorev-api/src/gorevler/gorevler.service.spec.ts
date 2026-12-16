@@ -10,6 +10,7 @@ describe('GorevlerService', () => {
         task: {
             findUnique: jest.fn(),
             update: jest.fn(),
+            findMany: jest.fn(),
         },
     };
     beforeEach(async () => {
@@ -57,5 +58,10 @@ describe('GorevlerService', () => {
         sahtePrisma.task.findUnique.mockResolvedValue(null);
         await expect(servis.birGetir(2147483647)).rejects.toThrow(NotFoundException);
         expect(sahtePrisma.task.findUnique).toHaveBeenCalledWith({ where: { id: 2147483647 } });
+    });
+    it('görevleri eklenme sırasına göre sıralı ister', async () => {
+        sahtePrisma.task.findMany.mockResolvedValue([]);
+        await servis.hepsiniGetir();
+        expect(sahtePrisma.task.findMany).toHaveBeenCalledWith({ orderBy: [{ createdAt: 'asc' }, { id: 'asc'}] });
     });
 });

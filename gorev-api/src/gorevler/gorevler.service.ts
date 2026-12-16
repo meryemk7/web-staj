@@ -9,7 +9,7 @@ export class GorevlerService {
   constructor(private readonly prisma: PrismaService) {}
 
   async hepsiniGetir() {
-    return await this.prisma.task.findMany();
+    return await this.prisma.task.findMany({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
   }
 
   async birGetir(id: number) {
