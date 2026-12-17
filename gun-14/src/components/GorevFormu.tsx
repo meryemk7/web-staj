@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type SetStateAction, type SubmitEvent } from "react";
 import type { Gorev } from "../types";
 import { gorevEkle } from '../api';
+import { BASLIK_EN_AZ, BASLIK_EN_FAZLA } from "../sabitler";
 
 interface Props {
   setGorevler: Dispatch<SetStateAction<Gorev[]>>;
@@ -12,7 +13,7 @@ export default function GorevFormu({ setGorevler }: Props) {
 
   async function gonder(olay: SubmitEvent<HTMLFormElement>) {
     olay.preventDefault();
-    if (baslik.trim().length < 3) return;
+    if (baslik.trim().length < BASLIK_EN_AZ) return;
     try {
       const yeni = await gorevEkle(baslik.trim());
       setGorevler((onceki) => [...onceki, yeni]);
@@ -31,8 +32,8 @@ export default function GorevFormu({ setGorevler }: Props) {
           value={baslik}
           onChange={(e) => setBaslik(e.target.value)}
           required
-          minLength={3}
-          maxLength={80}
+          minLength={BASLIK_EN_AZ}
+          maxLength={BASLIK_EN_FAZLA}
         />
       </label>
       <button type="submit">Görevi Kaydet</button>
